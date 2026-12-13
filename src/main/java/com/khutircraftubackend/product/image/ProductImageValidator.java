@@ -3,7 +3,7 @@ package com.khutircraftubackend.product.image;
 import com.khutircraftubackend.product.image.exception.*;
 import com.khutircraftubackend.product.image.request.ProductImageChangeRequest;
 import com.khutircraftubackend.product.image.request.ProductImageUploadRequest;
-import com.khutircraftubackend.product.image.response.ProductImageResponseMessages;
+import com.khutircraftubackend.product.image.exception.ProductImageResponseMessages;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 

@@ -8,8 +8,9 @@ import com.khutircraftubackend.product.image.request.ProductImageChangeRequest;
 import com.khutircraftubackend.product.image.request.ProductImageUploadRequest;
 import com.khutircraftubackend.product.image.response.ProductImageDTO;
 import com.khutircraftubackend.product.image.response.ProductImageResponse;
-import com.khutircraftubackend.product.image.response.ProductImageResponseMessages;
+import com.khutircraftubackend.product.image.exception.ProductImageResponseMessages;
 import com.khutircraftubackend.storage.StorageService;
+import com.khutircraftubackend.upload.ImageUploadCoordinator;
 import com.khutircraftubackend.validated.ImageMimeValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -23,6 +24,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.security.Principal;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -51,9 +53,12 @@ class ProductImagesServiceTest {
     private ProductImageValidator validator;
     @Mock
     private ImageProcessing imageProcessing;
+    @Mock
+    private ImageUploadCoordinator coordinator;
     @InjectMocks
     private ProductImageService imagesService;
     private ProductEntity product;
+    private final Principal principal = () -> "seller@example.com";
     
     @BeforeEach
     void setup() {
@@ -106,7 +111,7 @@ class ProductImagesServiceTest {
     
     @Test
     void shouldThrowException_whenInputStreamFails() throws Exception {
-        
+
         MultipartFile file = mock(MultipartFile.class);
         when(file.getInputStream()).thenThrow(new IOException("fail"));
         
@@ -119,7 +124,7 @@ class ProductImagesServiceTest {
         doNothing().when(validator).validateUploadRequest(anyList(), any(), any());
         
         assertThrows(ImageProcessingException.class, () ->
-                imagesService.uploadImages(1L, request, List.of(file))
+                imagesService.uploadImages(1L, request, List.of(file), principal)
         );
         
         verify(storageService, never()).upload(any(), any());
@@ -141,7 +146,7 @@ class ProductImagesServiceTest {
                 .thenThrow(new ImageProcessingException("processing fail"));
         
         assertThrows(ImageProcessingException.class, () ->
-                imagesService.uploadImages(1L, request, List.of(file))
+                imagesService.uploadImages(1L, request, List.of(file), principal)
         );
         
         verify(storageService, never()).upload(any(), any());
@@ -225,11 +230,12 @@ class ProductImagesServiceTest {
             when(imageRepository.saveAll(anyList())).thenReturn(List.of(newImage));
             when(imageMapper.toProductImageDtoList(allImagesAfterUpload)).thenReturn(dtoList);
             
-            ProductImageResponse actual = imagesService.uploadImages(1L, request, files);
+            ProductImageResponse actual = imagesService.uploadImages(1L, request, files, principal);
             
             assertNotNull(actual);
             verify(validator).validateUploadRequest(imagesList, request, files);
             verify(imageRepository).saveAll(anyList());
+            verify(coordinator).validateAndNotify(files, principal);
         }
         
         @Test
@@ -248,7 +254,7 @@ class ProductImagesServiceTest {
                     .when(validator).validateUploadRequest(anyList(), eq(request), eq(files));
             
             TooManyImagesException ex = assertThrows(TooManyImagesException.class,
-                    () -> imagesService.uploadImages(1L, request, files));
+                    () -> imagesService.uploadImages(1L, request, files, principal));
             
             assertTrue(ex.getMessage().contains("5"));
         }
@@ -266,7 +272,7 @@ class ProductImagesServiceTest {
                     .when(validator).validateUploadRequest(imagesList, request, files);
             
             PositionAlreadyExistsException ex = assertThrows(PositionAlreadyExistsException.class,
-                    () -> imagesService.uploadImages(1L, request, files));
+                    () -> imagesService.uploadImages(1L, request, files, principal));
             
             assertEquals(ProductImageResponseMessages.ERROR_POSITION_ALREADY_EXISTS, ex.getMessage());
         }
@@ -400,7 +406,7 @@ class ProductImagesServiceTest {
                     .thenThrow(new RuntimeException("S3 down"));
         
             assertThrows(ImageProcessingException.class, () ->
-                    imagesService.uploadImages(1L, request, files)
+                    imagesService.uploadImages(1L, request, files, principal)
             );
         
             // ✔ rollback для вже завантажених
@@ -425,7 +431,7 @@ class ProductImagesServiceTest {
             doNothing().when(validator).validateUploadRequest(anyList(), any(), any());
         
             assertThrows(ImageProcessingException.class, () ->
-                    imagesService.uploadImages(1L, request, List.of(file))
+                    imagesService.uploadImages(1L, request, List.of(file), principal)
             );
         
             verify(storageService, never()).upload(any(), any());
@@ -450,7 +456,7 @@ class ProductImagesServiceTest {
                     .thenThrow(new ImageProcessingException("processing fail"));
         
             assertThrows(ImageProcessingException.class, () ->
-                    imagesService.uploadImages(1L, request, List.of(file))
+                    imagesService.uploadImages(1L, request, List.of(file), principal)
             );
         
             verify(storageService, never()).upload(any(), any());

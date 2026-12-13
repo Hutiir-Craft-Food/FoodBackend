@@ -1,4 +1,4 @@
-package com.khutircraftubackend.product.image.response;
+package com.khutircraftubackend.product.image.exception;
 
 import lombok.experimental.UtilityClass;
 
@@ -23,5 +23,5 @@ public final class ProductImageResponseMessages {
     public static final String UNEXPECTED_IMAGE_PROCESSING = "Unexpected image processing error";
     public static final String ERROR_UPLOAD_IMAGE_VARIANTS = "Failed to upload image variants";
     public static final String ERROR_IMAGE_PROCESSING = "Failed to process image";
-    
+
 }

@@ -12,6 +12,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.security.Principal;
 import java.util.List;
 
 @RestController
@@ -37,9 +38,10 @@ public class ProductImageControllerImp implements ProductImageController {
     public ProductImageResponse uploadProductImages(
             @PathVariable Long productId,
             @Valid @RequestPart(value = "json") ProductImageUploadRequest json,
-            @RequestPart(value = "files") List<MultipartFile> files
+            @RequestPart(value = "files") List<MultipartFile> files,
+            Principal principal
     ) {
-        return service.uploadImages(productId, json, files);
+        return service.uploadImages(productId, json, files, principal);
     }
 
     @PutMapping(

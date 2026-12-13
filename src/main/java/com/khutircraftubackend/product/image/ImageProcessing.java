@@ -21,7 +21,7 @@ import java.io.InputStream;
 import java.util.EnumMap;
 import java.util.Map;
 
-import static com.khutircraftubackend.product.image.response.ProductImageResponseMessages.*;
+import static com.khutircraftubackend.product.image.exception.ProductImageResponseMessages.*;
 
 @Component
 @Slf4j
