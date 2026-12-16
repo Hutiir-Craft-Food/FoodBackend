@@ -10,7 +10,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.security.Principal;
 import java.util.List;
 import java.util.Set;
 
@@ -29,13 +28,13 @@ public class ImageUploadCoordinator {
 	private String adminEmail;
 
 
-	public void validateAndNotify(List<MultipartFile> files, Principal principal) {
+	public void validateAndNotify(List<MultipartFile> files) {
 
 		try {
 			imageMimeValidator.validateMimeTypes(files, allowedMimeTypes);
 		} catch (ImageMimeMismatchException e) {
 
-			UserEntity user = userService.findByEmail(principal.getName());
+			UserEntity user = userService.getCurrentUser();
 
 			String subject = "Виявлено невідповідність MIME-типу зображення";
 

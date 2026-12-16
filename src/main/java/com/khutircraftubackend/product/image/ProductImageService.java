@@ -19,7 +19,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -45,11 +44,11 @@ public class ProductImageService {
     
     @Transactional()
     public ProductImageResponse uploadImages(Long productId, ProductImageUploadRequest request,
-                                             List<MultipartFile> files, Principal principal) {
+                                             List<MultipartFile> files) {
         ProductEntity product = ensureProductExists(productId);
         List<ProductImageEntity> existingImages = imageRepository.findByProductId(productId);
         validator.validateUploadRequest(existingImages, request, files);
-        imageUploadCoordinator.validateAndNotify(files, principal);
+        imageUploadCoordinator.validateAndNotify(files);
         
         List<ProductImageEntity> createdImages = createImagesInternal(product, request, files);
         List<ProductImageEntity> saved;
