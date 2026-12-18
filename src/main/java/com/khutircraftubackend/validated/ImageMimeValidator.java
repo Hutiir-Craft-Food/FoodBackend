@@ -21,9 +21,9 @@ public class ImageMimeValidator {
 
         for (MultipartFile file : files) {
             String fileName = file.getOriginalFilename();
-            String contentType = file.getContentType();
+            String declaredMimeType = file.getContentType();
 
-            if(!allowedMimeType.contains(contentType)){
+            if(!allowedMimeType.contains(declaredMimeType)){
                 throw new ImageValidationException(String.format(
                         ERROR_MIME_TYPE, file.getOriginalFilename(), file.getContentType()));
             }
@@ -34,7 +34,7 @@ public class ImageMimeValidator {
                         !allowedMimeType.contains(detectedMimeType)) {
                     throw new ImageMimeMismatchException(
                             fileName,
-                            contentType,
+                            declaredMimeType,
                             detectedMimeType
                     );
                 }
