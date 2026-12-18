@@ -2,7 +2,7 @@ package com.khutircraftubackend.product.image;
 
 import com.khutircraftubackend.product.image.exception.DuplicateImagePositionException;
 import com.khutircraftubackend.product.image.response.ImageLinks;
-import com.khutircraftubackend.product.image.response.ProductImageResponseMessages;
+import com.khutircraftubackend.product.image.exception.ProductImageResponseMessages;
 import org.mapstruct.Mapper;
 
 import java.util.List;

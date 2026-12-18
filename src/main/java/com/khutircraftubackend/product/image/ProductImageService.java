@@ -4,15 +4,14 @@ import com.khutircraftubackend.product.ProductEntity;
 import com.khutircraftubackend.product.ProductService;
 import com.khutircraftubackend.product.image.exception.DuplicateImagePositionException;
 import com.khutircraftubackend.product.image.exception.ImageProcessingException;
+import com.khutircraftubackend.product.image.exception.ProductImageResponseMessages;
 import com.khutircraftubackend.product.image.request.ProductImageChangeRequest;
 import com.khutircraftubackend.product.image.request.ProductImageUploadRequest;
 import com.khutircraftubackend.product.image.response.ProductImageResponse;
-import com.khutircraftubackend.product.image.response.ProductImageResponseMessages;
 import com.khutircraftubackend.storage.StorageService;
-import com.khutircraftubackend.validated.ImageMimeValidator;
+import com.khutircraftubackend.upload.ImageUploadCoordinator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,10 +19,13 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
-import static com.khutircraftubackend.product.image.response.ProductImageResponseMessages.ERROR_IMAGE_READ_STREAM;
-import static com.khutircraftubackend.product.image.response.ProductImageResponseMessages.ERROR_UPLOAD_IMAGE_VARIANTS;
+import static com.khutircraftubackend.product.image.exception.ProductImageResponseMessages.ERROR_IMAGE_READ_STREAM;
+import static com.khutircraftubackend.product.image.exception.ProductImageResponseMessages.ERROR_UPLOAD_IMAGE_VARIANTS;
 
 @Service
 @RequiredArgsConstructor
@@ -34,11 +36,11 @@ public class ProductImageService {
     private final ProductService productService;
     private final ProductImageMapper imageMapper;
     private final StorageService storageService;
-    private final ImageMimeValidator mimeValidator;
+    private final ImageUploadCoordinator imageUploadCoordinator;
     private final ProductImageValidator validator;
     private final ImageProcessing imageProcessing;
-    @Value("${allowed.mime.types}")
-    private Set<String> allowedMimeTypes;
+
+
     
     @Transactional()
     public ProductImageResponse uploadImages(Long productId, ProductImageUploadRequest request,
@@ -46,7 +48,7 @@ public class ProductImageService {
         ProductEntity product = ensureProductExists(productId);
         List<ProductImageEntity> existingImages = imageRepository.findByProductId(productId);
         validator.validateUploadRequest(existingImages, request, files);
-        mimeValidator.validateMimeTypes(files, allowedMimeTypes);
+        imageUploadCoordinator.validateAndNotify(files);
         
         List<ProductImageEntity> createdImages = createImagesInternal(product, request, files);
         List<ProductImageEntity> saved;

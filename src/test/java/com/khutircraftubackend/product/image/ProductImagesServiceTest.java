@@ -8,8 +8,8 @@ import com.khutircraftubackend.product.image.request.ProductImageChangeRequest;
 import com.khutircraftubackend.product.image.request.ProductImageUploadRequest;
 import com.khutircraftubackend.product.image.response.ProductImageDTO;
 import com.khutircraftubackend.product.image.response.ProductImageResponse;
-import com.khutircraftubackend.product.image.response.ProductImageResponseMessages;
 import com.khutircraftubackend.storage.StorageService;
+import com.khutircraftubackend.upload.ImageUploadCoordinator;
 import com.khutircraftubackend.validated.ImageMimeValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -51,6 +51,8 @@ class ProductImagesServiceTest {
     private ProductImageValidator validator;
     @Mock
     private ImageProcessing imageProcessing;
+    @Mock
+    private ImageUploadCoordinator coordinator;
     @InjectMocks
     private ProductImageService imagesService;
     private ProductEntity product;
@@ -106,7 +108,7 @@ class ProductImagesServiceTest {
     
     @Test
     void shouldThrowException_whenInputStreamFails() throws Exception {
-        
+
         MultipartFile file = mock(MultipartFile.class);
         when(file.getInputStream()).thenThrow(new IOException("fail"));
         
@@ -230,6 +232,7 @@ class ProductImagesServiceTest {
             assertNotNull(actual);
             verify(validator).validateUploadRequest(imagesList, request, files);
             verify(imageRepository).saveAll(anyList());
+            verify(coordinator).validateAndNotify(files);
         }
         
         @Test
